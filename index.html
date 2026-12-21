@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Groceries">
+<meta name="theme-color" content="#ffd91a">
+<meta name="robots" content="noindex">
+<title>Tokyo grocery prices</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+/* ---------- 1. COLOURS AND TYPE ---------- */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#171612);--card:light-dark(#fff,#201f1a);--ink:light-dark(#1b1a16,#f4f1e6);--mute:light-dark(#625f55,#b0ab9b);
+--line:light-dark(#dedbd0,#3b382f);--tag:#ffd91a;--tagink:#1b1a16;--red:#cf1020;--up:light-dark(#c20f1e,#ff7f7f);--down:light-dark(#1b64be,#84b9f3);
+--s-ok:light-dark(#257de0,#338ced);--s-seven:light-dark(#f47230,#e76624);--s-lawson:light-dark(#00b894,#00a888);--s-family:light-dark(#f2a600,#d28e05);--s-santoku:light-dark(#ee7fac,#e24d8b);--s-mybasket:light-dark(#008a17,#0aac23);--s-other:light-dark(#77736a,#9c978a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:860px;margin:auto}
+header,main{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--tag);color:var(--tagink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.4rem);padding-bottom:1.2rem}
+main{padding-block:20px 56px}
+h1,h2,.yen{font-family:"Dela Gothic One","Hiragino Sans",system-ui,sans-serif;font-weight:400}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0 0 14px}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+h3{font-size:16px;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+.mute{color:var(--mute);font-size:14px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:9px 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+.link{border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.go:focus-within{outline:3px solid var(--down);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header .go{font-size:18px;min-height:54px;padding-inline:24px}
+input,select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mute)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+nav{display:flex;gap:22px;border-bottom:1.5px solid var(--line);margin-bottom:16px}
+nav button{border:0;border-radius:0;padding:8px 0;border-bottom:4px solid transparent;color:var(--mute)}
+nav [aria-current=page]{color:var(--ink);border-color:var(--red)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;font-weight:400;align-items:center;justify-content:initial}
+.item b{overflow-wrap:anywhere}.item .yen{font-size:24px;text-align:right}.item .r{text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}.up,.down,.same{font-size:14px;font-weight:700}.same{color:var(--mute)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;flex:none}
+.note{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.warn{border-color:var(--up)}
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,190px);gap:24px;align-items:center;padding-block:12px}
+.empty svg{width:100%;height:auto}
+#chart{width:100%;height:270px;display:block;touch-action:pan-y}
+.tip{min-height:24px;font-size:14px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;border-bottom:1px solid var(--line);padding:10px 0;align-items:center}
+.cmp .yen{font-size:20px;text-align:right}
+.best{background:var(--tag);color:var(--tagink);font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:3px 3px 10px;margin:0 -3px 8px}
+.tabs button{flex:none;padding:8px 13px;border-color:var(--line);font-size:15px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.find{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-bottom:6px}
+.prod{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;font-weight:400}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:start}.top b{overflow-wrap:anywhere}.top .yen{font-size:26px;line-height:1.2;text-align:right}
+.rate{display:inline-block;border:1.5px solid currentColor;border-radius:4px;font-size:13px;font-weight:700;line-height:1.4;padding:0 6px;white-space:nowrap}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:0 10px;padding:5px 0;font-size:15px;align-items:center}.st span:nth-child(n+2){text-align:right}
+.st:first-of-type{margin-top:8px}.low{font-weight:700}
+.per{font-size:14px;font-weight:700;white-space:nowrap}.tipline{display:block;margin-top:8px;font-size:14px}
+.big{background:var(--tag);color:var(--tagink);border-radius:8px;padding:14px 16px;margin:12px 0 18px}.big .yen{font-size:34px;line-height:1.15;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child,th:last-child{text-align:right;padding-right:0}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.ed{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ed .n,.ed .e{grid-column:span 3}.ed .c{grid-column:span 2}.ed .x{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:520px){.empty{grid-template-columns:minmax(0,1fr)}.empty svg{width:150px;order:-1}.ed .n,.ed .e{grid-column:1/-1}}
+</style>
+
+</head>
+<body>
+<header><div class="in">
+<h1>Tokyo grocery prices</h1>
+<div class="row"><button class="go" id="manual">Add prices</button></div>
+</div></header>
+<main><div class="in">
+<input type="file" id="restore" accept=".json,application/json" hidden>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="view"></div>
+</div></main>
+
+<script>
+{
+/* ---------- 2. SETTINGS: add or rename stores here ---------- */
+const STORES=[
+ {id:'ok',name:'OK Store',jp:'オーケー'},{id:'seven',name:'7-Eleven',jp:'セブン-イレブン'},{id:'lawson',name:'Lawson',jp:'ローソン'},
+ {id:'family',name:'FamilyMart',jp:'ファミリーマート'},{id:'santoku',name:'Santoku',jp:'三徳'},{id:'mybasket',name:'My Basket',jp:'まいばすけっと'},{id:'other',name:'Other store',jp:''}];
+const store=id=>STORES.find(s=>s.id===id)||STORES[6];
+
+/* ---------- 3. SMALL HELPERS ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(String(v??'').normalize('NFKC').replace(/[¥,\s]/g,''));return Number.isFinite(n)?n:0};
+const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(new Date(s+'T00:00'));
+const time=s=>new Date(s+'T00:00').getTime();
+const day=(s,y=true)=>okDate(s)?new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',...(y&&{year:'numeric'})}):'No date';
+const key=n=>String(n||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+const dot=id=>`<i class="dot" style="background:var(--s-${store(id).id})"></i>`;
+const withTax=(price,rate,incl)=>incl?price:Math.floor(price*(100+rate)/100+1e-6);
+
+function amount(text){ // "500ml×6" becomes {n:3000,u:'ml'}; null when there is no size
+ const t=String(text||'').normalize('NFKC').toLowerCase().replace(/[×✕*]/g,'x').replace(/,(?=\d{3})/g,'');
+ const W={kg:[1000,'g'],'キロ':[1000,'g'],g:[1,'g'],'グラム':[1,'g'],ml:[1,'ml'],cc:[1,'ml'],l:[1000,'ml'],'リットル':[1000,'ml']};
+ const w=[...t.matchAll(/(?:(\d+)\s*(?:本|個|袋|パック|缶)?\s*x\s*)?(\d+(?:\.\d+)?)\s*(kg|キロ|グラム|g|ml|cc|リットル|l)(?![a-wyz])(?:\s*x\s*(\d+))?/g)].at(-1);
+ if(w){const n=(+w[1]||1)*w[2]*W[w[3]][0]*(+w[4]||1);return n>0?{n,u:W[w[3]][1]}:null}
+ const c=[...t.matchAll(/(\d+)\s*(?:個|枚|本|袋|缶|ロール|パック|切|玉|rolls?|pcs|pieces|pack)/g)].at(-1);
+ return c&&+c[1]>1?{n:+c[1],u:'each'}:null;
+}
+const unit=(price,a)=>a?price/a.n*(a.u==='each'?1:100):null;
+const perText=(price,a)=>{const v=unit(price,a);return v===null?'':'¥'+(v<100?v.toFixed(1):Math.round(v).toLocaleString('en-US'))+(a.u==='each'?' each':' per 100'+a.u)};
+
+/* ---------- 4. STATE: everything the screen is drawn from ---------- */
+let saved=[],loaded=false,example=false;
+let view='products',open='',search='',draft=null,asking='',tab='all',sort='recent';
+const say=(t,bad)=>{$('msg').innerHTML=t?`<div class="note ${bad?'warn':''}">${esc(t)}</div>`:''};
+
+/* ---------- 4b. SAVING: prices live in this browser, on this device ---------- */
+const BOX='tokyo-grocery-prices',DRAFT=BOX+'-draft',LAST=BOX+'-backup';
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const keepDraft=()=>{try{draft?localStorage.setItem(DRAFT,JSON.stringify(draft)):localStorage.removeItem(DRAFT)}catch{}};
+const loadSaved=()=>{const a=read(BOX);saved=Array.isArray(a)?a.filter(r=>r&&r.id&&Array.isArray(r.items)):[]};
+function store_all(list){localStorage.setItem(BOX,JSON.stringify(list));saved=list} // throws if the phone refuses to save
+function clean(r){ // only accept well-formed receipts from a backup file
+ if(!r||!okDate(r.date)||!Array.isArray(r.items))return null;const t=v=>String(v??'').slice(0,300);
+ const items=r.items.filter(i=>i&&i.name&&num(i.price)>0).map(i=>({name:t(i.name),en:t(i.en),kind:t(i.kind),size:t(i.size),raw:t(i.raw),price:num(i.price),qty:num(i.qty)||1,rate:num(i.rate)===10?10:8}));
+ return items.length?{id:t(r.id)||newId(),store:store(r.store).id,storeName:t(r.storeName),branch:t(r.branch),date:r.date,total:num(r.total),discount:num(r.discount),incl:!!r.incl,items}:null;
+}
+const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function give(name,text,type){ // share sheet on iPhone, ordinary download elsewhere
+ const f=new File([text],name,{type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true;
+}
+
+/* ---------- 5. TURN RECEIPTS INTO PRODUCTS ---------- */
+function products(){
+ const m=new Map();
+ for(const r of rows())for(const i of r.items||[]){
+  const k=key(i.name);if(!k||!okDate(r.date))continue;
+  if(!m.has(k))m.set(k,{k,name:i.name,en:i.en||'',size:'',kind:'',obs:[]});
+  const p=m.get(k);if(!p.en&&i.en)p.en=i.en;if(i.size)p.size=i.size;if(i.kind)p.kind=i.kind;
+  const rate=num(i.rate)===10?10:8,price=withTax(num(i.price),rate,r.incl);
+  p.obs.push({date:r.date,store:store(r.store).id,rate,price,tax:r.incl?Math.floor(price*rate/(100+rate)):price-num(i.price)});
+ }
+ for(const p of m.values()){
+  p.obs.sort((a,b)=>a.date.localeCompare(b.date));
+  p.last=p.obs.at(-1);p.ever=p.obs.reduce((a,o)=>o.price<=a.price?o:a);
+  p.by=STORES.map(s=>({id:s.id,obs:p.obs.filter(o=>o.store===s.id)})).filter(s=>s.obs.length).map(s=>({...s,first:s.obs[0],last:s.obs.at(-1)})).sort((a,b)=>a.last.price-b.last.price);
+  p.low=p.by[0].last.price;p.gap=p.by.at(-1).last.price-p.low;p.amt=amount(p.size)||amount(p.name);p.unit=unit(p.low,p.amt); // gap = most you save by picking the cheapest store
+ }
+ return [...m.values()].sort((a,b)=>b.last.date.localeCompare(a.last.date)||a.name.localeCompare(b.name,'ja'));
+}
+// every pack size of the same type, best value first
+const sizes=(p,all)=>p.kind&&p.amt?all.filter(o=>o.amt&&o.amt.u===p.amt.u&&key(o.kind)===key(p.kind)).sort((a,b)=>a.unit-b.unit):[];
+const rows=()=>example?EXAMPLE:saved;
+function change(a,b){ // same store only, so a cheaper shop never looks like a price drop
+ if(!a||a===b)return '<span class="same">First price</span>';
+ const d=b.price-a.price;if(!d)return '<span class="same">No change</span>';
+ return `<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${yen(Math.abs(d))} (${Math.round(Math.abs(d)/a.price*100)}%)</span>`;
+}
+
+/* ---------- 6. SCREENS ---------- */
+function draw(){
+ const v=$('view');$('manual').disabled=!!draft;
+ if(draft)return drawEditor(v);
+ if(!loaded&&!example)return;
+ const nav=`<nav><button data-go="products" ${view!=='receipts'?'aria-current="page"':''}>Products</button><button data-go="receipts" ${view==='receipts'?'aria-current="page"':''}>Receipts</button></nav>`;
+ const ex=example?`<div class="note row" style="justify-content:space-between"><span>These are made-up example prices.</span><button data-act="exend">Close example</button></div>`:'';
+ if(!rows().length)return v.innerHTML=EMPTY+backupHTML(false);
+ if(view==='receipts')v.innerHTML=ex+nav+receiptsHTML();
+ else if(view==='product')drawProduct(v,ex+nav);
+ else{
+  const old=document.querySelector('.tabs')?.scrollLeft||0,has=id=>rows().some(r=>store(r.store).id===id);
+  v.innerHTML=ex+nav+`<div class="tabs" role="group" aria-label="Choose a store"><button data-tab="all" aria-pressed="${tab==='all'}">Compare all</button>${STORES.filter(s=>s.id!=='other'||has('other')).map(s=>`<button data-tab="${s.id}" aria-pressed="${tab===s.id}">${dot(s.id)}${esc(s.name)}</button>`).join('')}</div>
+  <div class="find"><label for="q">Search products<input id="q" type="search" value="${esc(search)}"></label><label for="sort">Sort by<select id="sort">${[['recent','Latest bought'],['gap','Biggest saving'],['price','Lowest price'],['unit','Price per 100g/ml'],['name','Name']].map(([k,n])=>`<option value="${k}" ${sort===k?'selected':''}>${n}</option>`).join('')}</select></label></div><div id="list"></div>`;
+  const t=document.querySelector('.tabs'),on=t.querySelector('[aria-pressed=true]');t.scrollLeft=old;
+  if(on.offsetLeft-t.offsetLeft<t.scrollLeft||on.offsetLeft-t.offsetLeft+on.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollLeft=on.offsetLeft-t.offsetLeft-20;
+  drawList()}
+}
+const rate=n=>`<span class="rate">${n}% tax</span>`;
+function drawList(){
+ const q=key(search),here=p=>p.by.find(b=>b.id===tab),all=tab==='all';
+ const mine=products().filter(p=>all||here(p)),ps=mine.filter(p=>!q||key(p.name+p.en).includes(q));
+ const cost=p=>all?p.low:here(p).last.price,when=p=>all?p.last.date:here(p).last.date;
+ const per=p=>p.amt?unit(cost(p),p.amt)+({ml:0,g:1e7,each:2e7})[p.amt.u]:9e7;
+ ps.sort((a,b)=>sort==='unit'?per(a)-per(b):sort==='gap'?b.gap-a.gap:sort==='price'?cost(a)-cost(b):sort==='name'?a.name.localeCompare(b.name,'ja'):when(b).localeCompare(when(a)));
+ let head='';
+ if(!mine.length)return $('list').innerHTML=`<p class="mute" style="margin-top:16px">No prices from ${esc(store(tab).name)} yet. Add prices from there to start.</p>`;
+ if(!all){const both=mine.filter(p=>p.by.length>1),win=both.filter(p=>here(p).last.price===p.low).length;
+  head=`<p style="margin:14px 0 0">${both.length?`${esc(store(tab).name)} has the lowest price on <b>${win} of ${both.length}</b> product${both.length===1?'':'s'} you've also bought elsewhere.`:`Nothing here has a price from another store yet, so there's nothing to compare.`}</p>`}
+ $('list').innerHTML=head+(ps.map(p=>all?compareCard(p,mine):storeCard(p,here(p))).join('')||'<p class="mute" style="margin-top:16px">No product matches that search.</p>');
+}
+function compareCard(p,every){
+ const v=sizes(p,every)[0]; // one product, every store, cheapest first
+ return `<button class="prod" data-open="${esc(p.k)}"><span class="top"><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.en)}</span></span><span style="text-align:right"><span class="yen">${yen(p.low)}</span><br>${rate(p.by[0].last.rate)}${p.amt?`<br><span class="per">${perText(p.low,p.amt)}</span>`:''}</span></span>
+ ${p.by.map(s=>{const d=s.last.price-p.low;return `<span class="st ${d?'':'low'}"><span>${dot(s.id)}${esc(store(s.id).name)} <span class="mute" style="font-weight:400">${day(s.last.date,false)}</span></span><span>${yen(s.last.price)}</span><span>${p.by.length<2?'<span class="mute" style="font-weight:400">Only store</span>':d?`<span class="up">+${yen(d)} (${Math.round(d/p.low*100)}%)</span>`:'<span class="best">Lowest</span>'}</span></span>`}).join('')}${v&&v.k!==p.k&&v.unit<p.unit?`<span class="tipline"><b>Better value:</b> ${esc(v.name)} at ${esc(store(v.by[0].id).name)}, ${perText(v.low,v.amt)}</span>`:''}</button>`;
+}
+function storeCard(p,s){ // one product at the chosen store
+ const d=s.last.price-p.low;
+ return `<button class="prod" data-open="${esc(p.k)}"><span class="top"><span><b>${esc(p.name)}</b><br><span class="mute">${p.en?esc(p.en)+'<br>':''}${day(s.last.date)}</span></span><span style="text-align:right"><span class="yen">${yen(s.last.price)}</span><br>${rate(s.last.rate)}${p.amt?`<br><span class="per">${perText(s.last.price,p.amt)}</span>`:''}</span></span>
+ <span class="row" style="justify-content:space-between;margin-top:8px"><span>${p.by.length<2?'<span class="mute">No other store to compare</span>':d?`${dot(p.by[0].id)}<b>${yen(d)} cheaper</b> at ${esc(store(p.by[0].id).name)}`:'<span class="best" style="margin:0">Lowest price</span>'}</span>${change(s.obs.at(-2),s.last)}</span></button>`;
+}
+function drawProduct(v,top){
+ const every=products(),p=every.find(p=>p.k===open);if(!p){view='products';return draw()}
+ const sz=sizes(p,every),low=p.low,w=p.by[0],ties=p.by.filter(s=>s.last.price===low).map(s=>store(s.id).name).join(' and ');
+ v.innerHTML=top+`<button class="link" data-go="products">Back to products</button><h2>${esc(p.name)}</h2><p class="mute" style="margin:0">${esc(p.en)}</p>
+ <div class="big">${p.by.length>1?'Lowest price now':'Latest price'}<span class="yen">${yen(low)}</span><b>${esc(ties)}</b>, ${day(w.last.date)}<br>${yen(low-w.last.tax)} + ${w.last.rate}% tax (${yen(w.last.tax)})${p.amt?`<br><b>${perText(low,p.amt)}</b>`:''}${p.ever.price<low?`<br>Lowest ever: ${yen(p.ever.price)} at ${esc(store(p.ever.store).name)}, ${day(p.ever.date)}`:''}</div>
+ <svg id="chart" role="img" tabindex="0" aria-label="Price over time by store. Every price is listed below."></svg><div class="tip mute" id="tip">Tap a point to see its price.</div>
+ ${sz.length>1?`<h3>Compare sizes: ${esc(p.kind)}</h3>${sz.map(o=>`<button class="prod" style="padding:10px 0" data-open="${esc(o.k)}"><span class="top"><span><b>${esc(o.name)}</b>${o.k===p.k?' <span class="mute">(this one)</span>':''}<br><span class="mute">${dot(o.by[0].id)}${esc(store(o.by[0].id).name)}, ${yen(o.low)}</span></span><span style="text-align:right"><span class="per" style="font-size:16px">${perText(o.low,o.amt)}</span>${o.unit===sz[0].unit?'<br><span class="best">Best value</span>':''}</span></span></button>`).join('')}`:''}
+ <h3>Latest price at each store</h3>${p.by.map(s=>`<div class="cmp"><span>${dot(s.id)}<b>${esc(store(s.id).name)}</b>${p.by.length>1&&s.last.price===low?'<span class="best">Lowest</span>':''}</span><span class="yen">${yen(s.last.price)}</span><span class="mute">${day(s.last.date)}, ${s.last.rate}% tax${s.last.price>low?`, ${yen(s.last.price-low)} more`:''}</span><span style="text-align:right">${change(s.first,s.last)}${s.obs.length>1?`<span class="mute"> since ${day(s.first.date,false)}</span>`:''}</span></div>`).join('')}
+ <h3>Every price recorded</h3><table><thead><tr><th>Date</th><th>Store</th><th>Tax</th><th>With tax</th></tr></thead><tbody>${[...p.obs].reverse().map(o=>`<tr><td>${day(o.date)}</td><td>${esc(store(o.store).name)}</td><td>${o.rate}% (${yen(o.tax)})</td><td>${yen(o.price)}</td></tr>`).join('')}</tbody></table>
+ ${example?'':`<h3>Product details</h3><p class="mute">Products with the same type are compared by price per 100g, 100ml or piece. If one product shows up under two names, give both the same name to merge them.</p>
+ <div class="f3"><label for="newname">Name and size<input id="newname" list="names" value="${esc(p.name)}"></label><label for="newkind">Type, such as Milk<input id="newkind" list="kinds" value="${esc(p.kind)}"></label><label for="newsize">Pack size, such as 500g<input id="newsize" value="${esc(p.size)}" placeholder="${p.amt?'Read from the name':'500g, 1L or 10個'}"></label></div><button data-act="rename">Save details</button>${names()}`}`;
+ chart(p);
+}
+const names=()=>`<datalist id="kinds">${[...new Set(products().map(p=>p.kind).filter(Boolean))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist><datalist id="names">${products().map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>`;
+function receiptsHTML(){
+ return [...rows()].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(r=>`<div class="cmp"><span>${dot(r.store)}<b>${esc(r.store==='other'&&r.storeName?r.storeName:store(r.store).name)}</b> <span class="mute">${esc(r.branch||'')}</span></span><span class="yen">${num(r.total)?yen(num(r.total)):''}</span><span class="mute">${day(r.date)}, ${(r.items||[]).length} item${(r.items||[]).length===1?'':'s'}</span><span class="row" style="justify-content:flex-end">${example?'':asking===r.id?`<button class="go" data-del="${esc(r.id)}">Delete for good</button><button data-act="keep">Keep</button>`:`<button class="link" data-edit="${esc(r.id)}">Edit</button><button class="link" data-ask="${esc(r.id)}">Delete</button>`}</span></div>`).join('')+(example?'':backupHTML(true));
+}
+function backupHTML(full){const l=read(LAST);
+ return `<h3>Backup</h3><p class="mute">Prices are saved only on this device. ${l?`Last backup: ${day(l)}.`:full?'You have no backup yet.':'Moving from another device? Restore a backup.'}</p><div class="row">${full?'<button data-act="backup">Save a backup</button>':''}<button data-act="restore">Restore a backup</button>${full?'<button data-act="csv">Export for a spreadsheet (CSV)</button>':''}</div>`}
+const EMPTY=`<div class="empty"><div><h2>Your first price starts the graph</h2><p>Type in what you paid at OK, 7-Eleven, Lawson, FamilyMart, Santoku or My Basket. Everything stays on this device.</p><p>Buy the same thing again and you'll see whether its price went up or down.</p><button data-act="example">See an example</button></div>
+<svg viewBox="0 0 190 230" aria-hidden="true"><path d="M30 14h118v196l-12-9-12 9-12-9-12 9-12-9-11 9-12-9-12 9-12-9-11 9z" fill="var(--line)" transform="translate(9 9)"/><path d="M30 14h118v196l-12-9-12 9-12-9-12 9-12-9-11 9-12-9-12 9-12-9-11 9z" fill="#fffdf5" stroke="#1b1a16" stroke-width="2"/><path d="M58 34h62" stroke="#1b1a16" stroke-width="8"/><path d="M44 58h42M44 74h54M44 90h34M118 58h16M118 74h16M118 90h16" stroke="#8a867a" stroke-width="4"/><path d="M44 104h90" stroke="#1b1a16" stroke-width="2" stroke-dasharray="4 4"/><path d="M46 172l24-14 24 6 38-38" fill="none" stroke="#cf1020" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#cf1020" stroke="#fffdf5" stroke-width="2"><circle cx="46" cy="172" r="6"/><circle cx="70" cy="158" r="6"/><circle cx="94" cy="164" r="6"/><circle cx="132" cy="126" r="6"/></g></svg></div>`;
+
+/* ---------- 7. THE GRAPH ---------- */
+let ro=null;
+function chart(p){
+ const svg=$('chart');let pts=[],sel=-1;
+ const paint=()=>{
+  const W=svg.clientWidth,H=270,L=46,R=16,T=14,B=30;if(!W)return;
+  let x0=time(p.obs[0].date),x1=time(p.last.date);if(x0===x1){x0-=864e5*7;x1+=864e5*7}
+  const all=p.obs.map(o=>o.price),lo=Math.min(...all),hi=Math.max(...all),span=Math.max(hi-lo,hi*.1,4);
+  const raw=span/3,mag=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].map(m=>m*mag).find(s=>s>=raw));
+  const y0=Math.max(0,Math.floor((lo-span*.1)/step)*step),y1=Math.ceil((hi+span*.1)/step)*step;
+  const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  let h='';for(let v=y0;v<=y1+.001;v+=step)h+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${yen(v)}</text>`;
+  const long=x1-x0>300*864e5,n=W<460?2:4;
+  for(let i=0;i<=n;i++){const t=x0+(x1-x0)*i/n;h+=`<text x="${X(t)}" y="${H-6}" text-anchor="${i===0?'start':i===n?'end':'middle'}" font-size="13" fill="var(--mute)">${new Date(t).toLocaleDateString('en-GB',long?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'})}</text>`}
+  pts=[];
+  for(const s of p.by){const q=s.obs.map(o=>({...o,x:X(time(o.date)),y:Y(o.price)}));pts.push(...q);
+   h+=`<path d="M${q.map(o=>o.x+' '+o.y).join('L')}" fill="none" stroke="var(--s-${s.id})" stroke-width="2.5" stroke-linejoin="round"/>`+q.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="5" fill="var(--s-${s.id})" stroke="var(--bg)" stroke-width="2"/>`).join('')}
+  pts.sort((a,b)=>a.x-b.x);
+  if(pts[sel])h+=`<circle cx="${pts[sel].x}" cy="${pts[sel].y}" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  svg.innerHTML=h;
+ };
+ const pick=i=>{sel=i;paint();const o=pts[i];$('tip').innerHTML=`${dot(o.store)}<b>${yen(o.price)}</b> at ${esc(store(o.store).name)}, ${day(o.date)}`};
+ const near=e=>{const b=svg.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let i=0,d=1e9;pts.forEach((o,j)=>{const k=Math.hypot(o.x-x,o.y-y);if(k<d){d=k;i=j}});if(i!==sel)pick(i)};
+ svg.onpointermove=svg.onpointerdown=near;
+ svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();pick(Math.max(0,Math.min(pts.length-1,sel+d)))}};
+ ro?.disconnect();ro=new ResizeObserver(paint);ro.observe(svg);paint();
+}
+
+/* ---------- 8. CHECK AND EDIT A RECEIPT ---------- */
+const blankItem=()=>({name:'',en:'',kind:'',size:'',raw:'',price:'',qty:1,rate:8});
+function drawEditor(v){
+ const d=draft;
+ v.innerHTML=`<h2>${d.id?'Edit receipt':'Add prices from a receipt'}</h2>
+ <div class="f3"><label for="d-store">Store<select id="d-store" data-f="store">${STORES.map(s=>`<option value="${s.id}" ${s.id===d.store?'selected':''}>${esc(s.name)}${s.jp?' '+s.jp:''}</option>`).join('')}</select></label>
+ <label for="d-date">Date bought<input id="d-date" type="date" data-f="date" value="${esc(d.date)}"></label>
+ <label for="d-total">Receipt total (optional)<input id="d-total" inputmode="numeric" data-f="total" value="${esc(d.total||'')}"></label>
+ <label for="d-incl">Item prices are<select id="d-incl" data-f="incl"><option value="1" ${d.incl?'selected':''}>With tax (税込)</option><option value="0" ${d.incl?'':'selected'}>Before tax (税抜)</option></select></label></div>
+ <div id="sum" role="status"></div>
+ <div>${d.items.map((i,n)=>`<div class="ed" data-n="${n}"><label class="n">Product and size<input id="n${n}" data-i="name" list="names" value="${esc(i.name)}"></label><label class="e">English<input id="e${n}" data-i="en" value="${esc(i.en)}"></label><label class="n">Type, such as Milk<input id="k${n}" data-i="kind" list="kinds" value="${esc(i.kind)}"></label><label class="e">Pack size, if not in the name<input id="z${n}" data-i="size" value="${esc(i.size)}" placeholder="500g, 1L or 10個"></label><label class="c">Price for one<input id="p${n}" data-i="price" inputmode="numeric" value="${esc(i.price)}"></label><label class="c">Quantity<input id="q${n}" data-i="qty" inputmode="numeric" value="${esc(i.qty)}"></label><label class="c">Tax rate<select id="r${n}" data-i="rate"><option value="8" ${num(i.rate)!==10?'selected':''}>8%</option><option value="10" ${num(i.rate)===10?'selected':''}>10%</option></select></label><div class="x"><span class="mute">${i.raw?'On receipt: '+esc(i.raw):''}</span><button class="link" data-rm="${n}">Remove</button></div></div>`).join('')}</div>${names()}
+ <p><button data-act="add">Add an item</button></p><div id="err" role="alert"></div><div class="row"><button class="go" data-act="save">Save receipt</button><button data-act="cancel">Cancel</button></div>`;
+ sums();
+}
+function sums(){
+ const d=draft,g={8:0,10:0};for(const i of d.items)g[num(i.rate)===10?10:8]+=num(i.price)*(num(i.qty)||1);
+ const est=(d.incl?g[8]+g[10]:Math.floor(g[8]*1.08+1e-6)+Math.floor(g[10]*1.1+1e-6))-num(d.discount),t=num(d.total);
+ const dup=saved.some(r=>r.id!==d.id&&r.store===d.store&&r.date===d.date&&t&&num(r.total)===t);
+ $('sum').innerHTML=(dup?'<div class="note warn">You already saved a receipt from this store with the same date and total. Is this the same one?</div>':'')+(t&&d.items.length?Math.abs(est-t)<=3?`<div class="note">Items add up to the receipt total, ${yen(t)}.</div>`:`<div class="note warn">Items come to ${yen(est)} but the receipt says ${yen(t)}. Look for a misread price, a missing item, a discount, or the wrong tax setting.</div>`:'');
+}
+async function save(){
+ const d=draft,items=d.items.filter(i=>i.name.trim()||num(i.price)).map(i=>({name:i.name.trim(),en:(i.en||'').trim(),kind:(i.kind||'').trim(),size:(i.size||'').trim(),raw:i.raw||'',price:num(i.price),qty:num(i.qty)||1,rate:num(i.rate)===10?10:8}));
+ const bad=!okDate(d.date)?'Add the date on the receipt.':time(d.date)>Date.now()+864e5?'That date is in the future.':!items.length?'Add at least one item.':items.some(i=>!i.name||i.price<=0)?'Every item needs a name and a price above ¥0.':items.some(i=>i.size&&!amount(i.size))?'Write each pack size like 500g, 1L or 10個, or leave it empty.':'';
+ if(bad)return $('err').innerHTML=`<div class="note warn">${esc(bad)}</div>`;
+ const body={store:d.store,storeName:d.storeName||'',branch:d.branch||'',date:d.date,total:num(d.total),discount:num(d.discount),incl:!!d.incl,items,savedAt:new Date().toISOString()};
+ body.id=d.id||newId();
+ try{store_all([...saved.filter(r=>r.id!==body.id),body]);draft=null;keepDraft();view='products';tab='all';say(`Saved ${items.length} price${items.length===1?'':'s'} from ${store(body.store).name}.`);draw();scrollTo(0,0)}
+ catch{$('err').innerHTML='<div class="note warn">This device refused to save. Turn off Private Browsing or free up some space, then try again.</div>'}
+}
+
+/* ---------- 10. BUTTONS AND INPUTS ---------- */
+$('manual').onclick=()=>{if(draft)return;say('');example=false;draft={store:'ok',date:today(),total:'',incl:true,discount:0,items:[blankItem()]};keepDraft();draw()};
+$('view').addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){search=t.value;return drawList()}
+ if(t.id==='sort'){sort=t.value;return drawList()}
+ if(!draft)return;if(t.dataset.f)draft[t.dataset.f]=t.dataset.f==='incl'?t.value==='1':t.value;
+ else if(t.dataset.i)draft.items[t.closest('.ed').dataset.n][t.dataset.i]=t.value;else return;keepDraft();sums()});
+$('view').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const {go,open:o,act,edit,ask:a,del,rm,tab:tb}=b.dataset;
+ if(tb){tab=tb;say('');draw();document.querySelector(`[data-tab=${tb}]`)?.focus({preventScroll:true})}
+ else if(go){view=go;asking='';say('');draw()}
+ else if(o!==undefined){open=o;view='product';say('');draw();scrollTo(0,0)}
+ else if(rm!==undefined){draft.items.splice(+rm,1);keepDraft();draw()}
+ else if(edit){const r=saved.find(r=>r.id===edit);if(r){draft=structuredClone(r);keepDraft();say('');draw()}}
+ else if(a){asking=a;draw()}
+ else if(del){try{store_all(saved.filter(r=>r.id!==del));asking='';say('Receipt deleted.')}catch{say("That didn't delete. Try again.",true)}draw()}
+ else if(act==='keep'){asking='';draw()}
+ else if(act==='add'){draft.items.push(blankItem());keepDraft();draw();$('n'+(draft.items.length-1)).focus()}
+ else if(act==='cancel'){draft=null;keepDraft();draw()}
+ else if(act==='save')save();
+ else if(act==='example'){example=true;view='products';tab='all';draw()}
+ else if(act==='exend'){example=false;view='products';draw()}
+ else if(act==='restore')$('restore').click();
+ else if(act==='backup'){if(await give('grocery-backup-'+today()+'.json',JSON.stringify({app:BOX,version:1,receipts:saved}),'application/json')){try{localStorage.setItem(LAST,JSON.stringify(today()))}catch{}draw()}}
+ else if(act==='rename'){
+  const n=$('newname').value.trim(),kind=$('newkind').value.trim(),size=$('newsize').value.trim();if(!n)return say('Give the product a name.',true);if(size&&!amount(size)){say('Write the pack size like 500g, 1L or 10個.',true);return scrollTo(0,0)}const old=open;
+  try{store_all(saved.map(r=>({...r,items:r.items.map(i=>key(i.name)===old?{...i,name:n,kind,size}:i)})));open=key(n);say('Details saved.')}catch{say("The details didn't save. Try again.",true)}draw()}
+ else if(act==='csv'){
+  const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const out=[['date','store','branch','product','english','quantity','price_with_tax_yen','tax_rate','type','pack_size','unit_price_yen','unit']];for(const r of saved)for(const i of r.items){const a=amount(i.size)||amount(i.name),pr=withTax(num(i.price),num(i.rate),r.incl);out.push([r.date,store(r.store).name,r.branch,i.name,i.en,i.qty,withTax(num(i.price),num(i.rate),r.incl),i.rate,i.kind,a?a.n+(a.u==='each'?' pieces':a.u):'',a?unit(pr,a).toFixed(2):'',a?(a.u==='each'?'each':'per 100'+a.u):''])}
+  await give('grocery-prices.csv','\ufeff'+out.map(l=>l.map(q).join(',')).join('\r\n'),'text/csv')}
+});
+
+/* ---------- 11. EXAMPLE DATA (never saved) ---------- */
+const M='明治おいしい牛乳 900ml',E='たまご Mサイズ 10個',O='おにぎり 鮭',P='トイレットペーパー 12ロール',N='成分無調整牛乳 1L',ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const EN={[M]:'Meiji Oishii milk 900ml',[E]:'Eggs, medium, 10',[O]:'Salmon rice ball',[P]:'Toilet paper, 12 rolls',[N]:'Whole milk 1L'},KIND={[M]:'Milk',[N]:'Milk',[E]:'Eggs',[O]:'Rice ball',[P]:'Toilet paper'};
+const EXAMPLE=[[150,'ok',[[M,238],[E,215]]],[128,'seven',[[M,289],[O,178]]],[110,'mybasket',[[M,257],[E,246]]],[92,'ok',[[M,238],[E,229]]],[70,'seven',[[M,298],[O,189]]],[55,'mybasket',[[M,268],[E,268]]],[34,'ok',[[M,249],[E,259]]],[12,'seven',[[M,298],[O,198],[P,547]]],[5,'mybasket',[[N,235],[M,262],[E,257]]],[2,'ok',[[M,254],[E,248],[P,436]]]].map(([d,s,l],n)=>({id:'x'+n,store:s,date:ago(d),incl:true,total:l.reduce((a,i)=>a+i[1],0),items:l.map(([name,price])=>({name,en:EN[name],kind:KIND[name],price,qty:1,rate:name===P?10:8}))}));
+
+/* ---------- 12. START ---------- */
+$('restore').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let list=null;try{const j=JSON.parse(await f.text());list=(Array.isArray(j)?j:j.receipts).map(clean).filter(Boolean)}catch{}
+ if(!list?.length)return say("That file isn't a backup from this app.",true);
+ try{const m=new Map(saved.map(r=>[r.id,r]));list.forEach(r=>m.set(r.id,r));store_all([...m.values()]);view='products';tab='all';say(`Restored ${list.length} receipt${list.length===1?'':'s'}.`)}catch{say('This device refused to save the backup.',true)}
+ draw();
+};
+addEventListener('storage',e=>{if(e.key===BOX){loadSaved();if(!draft&&!example)draw()}});
+navigator.storage?.persist?.().catch(()=>{});
+loadSaved();loaded=true;const d=read(DRAFT);if(d&&Array.isArray(d.items))draft=d;draw();
+}
+</script>
+</body>
+</html>
